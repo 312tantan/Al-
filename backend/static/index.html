@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>渔科智教---AI 赋能水产养殖教学平台</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        aqua: { 50:'#f0fdfa',100:'#ccfbf1',200:'#99f6e4',300:'#5eead4',400:'#2dd4bf',500:'#14b8a6',600:'#0d9488',700:'#0f766e',800:'#115e59',900:'#134e4a' }
+      }
+    }
+  }
+}
+</script>
+<style>
+:root{
+  --ink:#0f172a;
+  --muted:#64748b;
+  --brand:#0d9488;
+  --brand-2:#0284c7;
+  --line:rgba(15,118,110,.14);
+  --glass:rgba(255,255,255,.78);
+}
+html{scroll-behavior:smooth}
+body{
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 8% 8%, rgba(20,184,166,.22), transparent 28%),
+    radial-gradient(circle at 92% 18%, rgba(14,165,233,.18), transparent 30%),
+    linear-gradient(135deg,#ecfeff 0%,#f8fafc 42%,#eef2ff 100%);
+}
+.chat-msg{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.tab-active{background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;box-shadow:0 10px 26px rgba(13,148,136,.25)}
+.bg-white.rounded-xl.shadow{
+  background:var(--glass)!important;
+  border:1px solid rgba(255,255,255,.78);
+  box-shadow:0 20px 55px rgba(15,23,42,.08), inset 0 1px 0 rgba(255,255,255,.7)!important;
+  backdrop-filter:blur(18px);
+}
+.bg-white.rounded-xl.shadow:hover{box-shadow:0 28px 75px rgba(15,23,42,.13)!important;transform:translateY(-2px)}
+.bg-white.rounded-xl.shadow{transition:all .25s ease}
+.hero-shell{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.72);
+  background:linear-gradient(135deg,rgba(255,255,255,.84),rgba(236,254,255,.58));
+  box-shadow:0 30px 90px rgba(15,118,110,.13);
+  backdrop-filter:blur(20px);
+}
+.hero-shell:before{
+  content:"";
+  position:absolute;
+  inset:-120px -90px auto auto;
+  width:340px;
+  height:340px;
+  border-radius:999px;
+  background:radial-gradient(circle,rgba(20,184,166,.35),transparent 70%);
+}
+.visual-frame{
+  position:relative;
+  overflow:hidden;
+  border-radius:28px;
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:0 24px 70px rgba(2,132,199,.20);
+}
+.visual-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.badge-soft{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  border:1px solid rgba(13,148,136,.18);
+  background:rgba(240,253,250,.88);
+  color:#0f766e;
+  border-radius:999px;
+  padding:.38rem .75rem;
+  font-size:.78rem;
+  font-weight:700;
+}
+.metric-glass{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.58);
+  background:linear-gradient(135deg,rgba(13,148,136,.92),rgba(2,132,199,.9));
+  box-shadow:0 18px 45px rgba(13,148,136,.22);
+}
+.metric-glass:after{
+  content:"";
+  position:absolute;
+  right:-34px;
+  top:-36px;
+  width:110px;
+  height:110px;
+  border-radius:999px;
+  background:rgba(255,255,255,.16);
+}
+.image-card{
+  overflow:hidden;
+  border-radius:20px;
+  background:linear-gradient(135deg,#ecfeff,#eff6ff);
+  border:1px solid var(--line);
+}
+.image-card img{width:100%;height:150px;object-fit:cover;display:block}
+.section-kicker{color:#0d9488;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.section-title{font-size:1.55rem;font-weight:900;color:#0f172a}
+.soft-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(13,148,136,.24),transparent)}
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Header -->
+<header class="bg-white/80 backdrop-blur-xl shadow-sm sticky top-0 z-50 border-b border-white/60">
+<div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
+  <div class="flex items-center space-x-2">
+    <div class="w-9 h-9 bg-gradient-to-br from-aqua-500 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">鱼</div>
+    <div><div class="font-bold text-gray-900 text-sm">渔科智教</div><div class="text-xs text-gray-400">AI 赋能水产养殖教学平台</div></div>
+  </div>
+  <nav class="flex space-x-1 text-sm" id="nav">
+    <button onclick="showPage('home')" class="px-3 py-1.5 rounded-lg tab-active" data-page="home">首页</button>
+    <button onclick="showPage('lab')" class="px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100" data-page="lab">AI实训</button>
+    <button onclick="showPage('knowledge')" class="px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100" data-page="knowledge">鱼类知识</button>
+    <button onclick="showPage('cases')" class="px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100" data-page="cases">案例视野</button>
+    <button onclick="showPage('resources')" class="px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100" data-page="resources">教学资源</button>
+  </nav>
+  <div class="flex items-center space-x-2 text-sm text-gray-500">
+    <span>学生模式</span>
+    <div class="w-7 h-7 bg-aqua-100 rounded-full flex items-center justify-center text-aqua-700 font-bold text-xs">S</div>
+  </div>
+</div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-8">
+
+<!-- HOME PAGE -->
+<div id="page-home">
+  <div class="hero-shell rounded-[32px] p-8 lg:p-10">
+    <div class="grid lg:grid-cols-2 gap-8 items-center relative z-10">
+      <div>
+        <h1 class="text-4xl lg:text-6xl font-black text-gray-900 leading-tight mb-5">
+          渔科智教<br>
+          <span class="bg-gradient-to-r from-aqua-600 to-blue-600 bg-clip-text text-transparent">AI 赋能水产养殖教学平台</span>
+        </h1>
+        <p class="text-lg text-slate-600 max-w-xl mb-7 leading-relaxed">
+          融合计算机视觉与大语言模型，将鱼类识别、养殖知识问答、案例拓展与实验评价连成完整教学闭环。
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="showPage('lab')" class="bg-gradient-to-r from-aqua-600 to-blue-600 hover:from-aqua-700 hover:to-blue-700 text-white px-8 py-3 rounded-xl font-bold text-lg shadow-lg shadow-aqua-200">开始AI实训 →</button>
+          <button onclick="showPage('cases')" class="bg-white/80 hover:bg-white text-aqua-700 px-8 py-3 rounded-xl font-bold text-lg border border-aqua-100">查看产业案例</button>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mt-8 max-w-xl">
+          <div class="bg-white/70 rounded-2xl p-4 border border-white/70"><div class="text-2xl font-black text-aqua-700">5种</div><div class="text-xs text-slate-500 mt-1">淡水鱼类知识</div></div>
+          <div class="bg-white/70 rounded-2xl p-4 border border-white/70"><div class="text-2xl font-black text-blue-700">Top3</div><div class="text-xs text-slate-500 mt-1">识别候选结果</div></div>
+          <div class="bg-white/70 rounded-2xl p-4 border border-white/70"><div class="text-2xl font-black text-purple-700">NoDB</div><div class="text-xs text-slate-500 mt-1">轻量演示架构</div></div>
+        </div>
+      </div>
+      <div class="visual-frame h-[360px] lg:h-[430px]">
+        <img src="/static/assets/hero/hero-aquaculture.svg" alt="智慧水产养殖视觉图">
+        <div class="absolute left-5 bottom-5 right-5 bg-white/82 backdrop-blur-xl rounded-2xl p-4 border border-white/70">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-bold text-slate-900">智慧渔场实时教学场景</p>
+              <p class="text-xs text-slate-500 mt-1">上传样本 → AI识别 → 智能讲解 → 学习反思</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-aqua-100 text-aqua-700 flex items-center justify-center font-black">AI</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="grid md:grid-cols-3 gap-6 mt-6">
+    <div class="bg-white rounded-xl shadow p-6"><div class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center mb-4 text-blue-600 font-black">CV</div><h3 class="font-bold text-lg mb-2">智能鱼类识别</h3><p class="text-gray-600 text-sm leading-relaxed">上传图片，AI识别鱼种，输出Top3候选与置信度，帮助学生理解模型判断过程。</p></div>
+    <div class="bg-white rounded-xl shadow p-6"><div class="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center mb-4 text-purple-600 font-black">LLM</div><h3 class="font-bold text-lg mb-2">AI智能问答</h3><p class="text-gray-600 text-sm leading-relaxed">基于DeepSeek兼容接口，结合鱼种上下文生成养殖知识讲解、疾病防治和思考题。</p></div>
+    <div class="bg-white rounded-xl shadow p-6"><div class="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center mb-4 text-green-600 font-black">EDU</div><h3 class="font-bold text-lg mb-2">教学闭环</h3><p class="text-gray-600 text-sm leading-relaxed">从任务发布、实训操作、结果反馈到学习反思，适合课堂演示和项目申报展示。</p></div>
+  </div>
+  <div class="grid grid-cols-4 gap-4 mt-8">
+    <div class="metric-glass rounded-xl p-5 text-white"><div class="text-2xl font-black">5000万+</div><div class="text-aqua-100 text-sm">年产量(吨)</div></div>
+    <div class="metric-glass rounded-xl p-5 text-white"><div class="text-2xl font-black">30年</div><div class="text-blue-100 text-sm">世界第一</div></div>
+    <div class="metric-glass rounded-xl p-5 text-white"><div class="text-2xl font-black">智慧化</div><div class="text-purple-100 text-sm">发展趋势</div></div>
+    <div class="metric-glass rounded-xl p-5 text-white"><div class="text-2xl font-black">人才缺口</div><div class="text-green-100 text-sm">复合型人才紧缺</div></div>
+  </div>
+</div>
+
+<!-- LAB PAGE -->
+<div id="page-lab" class="hidden">
+  <div class="hero-shell rounded-[28px] p-6 mb-6">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 relative z-10">
+      <div>
+        <span class="section-kicker">AI Laboratory</span>
+        <h1 class="section-title mt-1">AI实训中心</h1>
+        <p class="text-gray-600 text-sm mt-2">上传鱼类图片进行识别；可与助手讨论<strong>养殖实务</strong>，也可提问<strong>计算机视觉与人工智能</strong>相关内容，形成「识别—讲解—追问」的课堂闭环。</p>
+      </div>
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="bg-white/70 rounded-2xl px-4 py-3 border border-white/70"><div class="font-black text-aqua-700">01</div><div class="text-xs text-slate-500">上传样本</div></div>
+        <div class="bg-white/70 rounded-2xl px-4 py-3 border border-white/70"><div class="font-black text-blue-700">02</div><div class="text-xs text-slate-500">识别鱼种</div></div>
+        <div class="bg-white/70 rounded-2xl px-4 py-3 border border-white/70"><div class="font-black text-purple-700">03</div><div class="text-xs text-slate-500">AI讲解</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid lg:grid-cols-3 gap-6">
+    <!-- Upload Area -->
+    <div class="space-y-4">
+      <div class="bg-white rounded-xl shadow p-5">
+        <h2 class="font-bold mb-3 flex items-center justify-between"><span>图片上传</span><span class="text-xs bg-aqua-50 text-aqua-700 px-2 py-1 rounded-full">Image Input</span></h2>
+        <div id="upload-zone" class="border-2 border-dashed border-aqua-200 rounded-2xl p-6 text-center cursor-pointer hover:border-aqua-500 hover:bg-aqua-50/70 transition-all bg-gradient-to-br from-white to-aqua-50" onclick="document.getElementById('file-input').click()">
+          <div id="preview-area">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-aqua-500 to-blue-500 flex items-center justify-center text-white text-3xl mb-3">鱼</div>
+            <p class="text-gray-700 font-semibold">点击上传鱼类图片</p>
+            <p class="text-xs text-gray-400 mt-1">支持 JPG, PNG, WEBP，建议使用清晰侧面照</p>
+          </div>
+          <input type="file" id="file-input" accept="image/*" class="hidden" onchange="handleFileSelect(event)">
+        </div>
+        <button id="detect-btn" onclick="handleDetect()" class="w-full mt-3 bg-gradient-to-r from-aqua-600 to-blue-600 hover:from-aqua-700 hover:to-blue-700 text-white py-2.5 rounded-xl font-bold hidden shadow-lg shadow-aqua-100">开始识别</button>
+      </div>
+      <!-- Result Card -->
+      <div id="result-card" class="bg-white rounded-xl shadow p-5 hidden">
+        <h2 class="font-bold mb-3 flex items-center justify-between"><span>识别结果</span><span class="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded-full">Top3</span></h2>
+        <div id="result-content"></div>
+      </div>
+    </div>
+    <!-- Chat Window -->
+    <div class="lg:col-span-2">
+      <div class="bg-white rounded-xl shadow p-5 h-[620px] flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-bold flex items-center"><span class="w-2.5 h-2.5 bg-green-500 rounded-full mr-2 animate-pulse"></span>AI实训助手</h2>
+          <span class="text-xs bg-gradient-to-r from-aqua-50 to-blue-50 text-aqua-700 px-2 py-1 rounded-full border border-aqua-100">DeepSeek / Mock</span>
+        </div>
+        <div id="chat-messages" class="flex-1 overflow-y-auto space-y-3 mb-3">
+          <div class="text-center text-gray-400 text-sm py-16">上传图片并识别后，助手将结合结果讲解<br><span class="text-xs">未识别时也可直接提问养殖或 CV / AI 问题</span></div>
+        </div>
+        <div class="border-t pt-3">
+          <div class="flex space-x-2">
+            <input id="chat-input" type="text" placeholder="养殖或 CV/AI 问题，例如：适宜水温 / 什么是迁移学习？" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-aqua-500 focus:border-transparent outline-none text-sm" onkeypress="if(event.key==='Enter')sendMessage()">
+            <button onclick="sendMessage()" class="bg-aqua-600 hover:bg-aqua-700 text-white px-4 py-2 rounded-lg">发送</button>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-2">
+            <button onclick="setQuestion('这种鱼的养殖要点？')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1 rounded-full">养殖要点？</button>
+            <button onclick="setQuestion('常见疾病有哪些？')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1 rounded-full">常见疾病？</button>
+            <button onclick="setQuestion('图像分类的基本流程？')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1 rounded-full">分类流程？</button>
+            <button onclick="setQuestion('CNN 里卷积层在做什么？')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1 rounded-full">CNN卷积？</button>
+            <button onclick="setQuestion('什么是迁移学习和微调？')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1 rounded-full">迁移学习？</button>
+            <button onclick="setQuestion('Top-K 和置信度怎么理解？')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1 rounded-full">Top-K？</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KNOWLEDGE PAGE -->
+<div id="page-knowledge" class="hidden">
+  <div class="hero-shell rounded-[28px] p-6 mb-6">
+    <span class="section-kicker">Knowledge Base</span>
+    <h1 class="section-title mt-1">鱼类知识库</h1>
+    <p class="text-gray-600 text-sm mt-2">以图文卡片方式学习常见淡水养殖鱼类的形态特征、生态习性、适宜水温和疾病防治。</p>
+  </div>
+  <div id="fish-cards" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+</div>
+
+<!-- CASES PAGE -->
+<div id="page-cases" class="hidden">
+  <div class="hero-shell rounded-[28px] p-6 mb-6">
+    <span class="section-kicker">Industry Vision</span>
+    <h1 class="section-title mt-1">水产+AI案例视野</h1>
+    <p class="text-gray-600 text-sm mt-2">通过企业应用、学术成果与产业趋势帮助学生理解水产研究的现实意义和职业前景。</p>
+  </div>
+  <div class="flex space-x-2 mb-4">
+    <button onclick="showCaseTab('enterprise')" id="tab-enterprise" class="px-4 py-2 rounded-lg font-medium tab-active">企业案例</button>
+    <button onclick="showCaseTab('academic')" id="tab-academic" class="px-4 py-2 rounded-lg font-medium text-gray-600 bg-white">学术成果</button>
+    <button onclick="showCaseTab('industry')" id="tab-industry" class="px-4 py-2 rounded-lg font-medium text-gray-600 bg-white">产业意义</button>
+  </div>
+  <div id="cases-content"></div>
+</div>
+
+<!-- RESOURCES PAGE -->
+<div id="page-resources" class="hidden">
+  <div class="hero-shell rounded-[28px] p-6 mb-6">
+    <span class="section-kicker">Teaching Resources</span>
+    <h1 class="section-title mt-1">教学资源</h1>
+    <p class="text-gray-600 text-sm mt-2">整合实验指导书、评分标准、学习路径和数据集说明，支撑课堂实训与申报展示。</p>
+  </div>
+  <div class="grid md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-xl shadow p-5"><span class="bg-aqua-100 text-aqua-700 text-xs px-2 py-1 rounded">2课时</span><h3 class="font-semibold mt-2">实验一：鱼类图像识别入门</h3><p class="text-sm text-gray-600 mt-1">学习使用CV技术进行鱼类识别</p><ul class="text-xs text-gray-500 mt-2 space-y-1"><li>• 理解CNN基本结构</li><li>• 掌握图片上传与预处理</li><li>• 解读识别结果与置信度</li></ul></div>
+    <div class="bg-white rounded-xl shadow p-5"><span class="bg-aqua-100 text-aqua-700 text-xs px-2 py-1 rounded">2课时</span><h3 class="font-semibold mt-2">实验二：大模型辅助知识获取</h3><p class="text-sm text-gray-600 mt-1">学习使用LLM获取专业知识</p><ul class="text-xs text-gray-500 mt-2 space-y-1"><li>• 学会构建有效的提问</li><li>• 理解Prompt工程基础</li><li>• 评估AI内容准确性</li></ul></div>
+    <div class="bg-white rounded-xl shadow p-5"><span class="bg-aqua-100 text-aqua-700 text-xs px-2 py-1 rounded">2课时</span><h3 class="font-semibold mt-2">实验三：AI辅助养殖决策</h3><p class="text-sm text-gray-600 mt-1">综合运用视觉识别和智能问答</p><ul class="text-xs text-gray-500 mt-2 space-y-1"><li>• 完成端到端流程</li><li>• 撰写实验分析报告</li><li>• 提出养殖优化建议</li></ul></div>
+  </div>
+  <div class="bg-white rounded-xl shadow p-5 mb-6">
+    <h2 class="font-semibold text-lg mb-3">📊 考核评分标准</h2>
+    <table class="w-full text-sm"><thead><tr class="bg-gray-50"><th class="px-3 py-2 text-left">评价维度</th><th class="px-3 py-2 text-left">权重</th><th class="px-3 py-2 text-left">评价内容</th></tr></thead>
+    <tbody class="divide-y"><tr><td class="px-3 py-2 font-medium">实操能力</td><td class="px-3 py-2">30%</td><td class="px-3 py-2 text-gray-600">独立完成上传识别全流程</td></tr>
+    <tr><td class="px-3 py-2 font-medium">分析能力</td><td class="px-3 py-2">30%</td><td class="px-3 py-2 text-gray-600">合理解释置信度与结果</td></tr>
+    <tr><td class="px-3 py-2 font-medium">知识掌握</td><td class="px-3 py-2">20%</td><td class="px-3 py-2 text-gray-600">问答互动质量</td></tr>
+    <tr><td class="px-3 py-2 font-medium">反思总结</td><td class="px-3 py-2">20%</td><td class="px-3 py-2 text-gray-600">实验报告深度</td></tr></tbody></table>
+  </div>
+  <div class="bg-white rounded-xl shadow p-5">
+    <h2 class="font-semibold text-lg mb-3">📚 推荐学习路径</h2>
+    <div class="flex items-center justify-between"><div class="text-center"><div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto text-white font-bold">1</div><p class="text-xs mt-1 font-medium">Python基础</p></div><div class="text-gray-300">→</div><div class="text-center"><div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto text-white font-bold">2</div><p class="text-xs mt-1 font-medium">数据处理</p></div><div class="text-gray-300">→</div><div class="text-center"><div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto text-white font-bold">3</div><p class="text-xs mt-1 font-medium">机器学习</p></div><div class="text-gray-300">→</div><div class="text-center"><div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto text-white font-bold">4</div><p class="text-xs mt-1 font-medium">深度学习</p></div><div class="text-gray-300">→</div><div class="text-center"><div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto text-white font-bold">5</div><p class="text-xs mt-1 font-medium">项目实战</p></div></div>
+  </div>
+</div>
+
+<!-- about page removed -->
+<div id="page-about" class="hidden" style="display:none!important">
+  <div class="hero-shell rounded-[28px] p-6 mb-6">
+    <span class="section-kicker">Platform Architecture</span>
+    <h1 class="section-title mt-1">平台说明</h1>
+    <p class="text-gray-600 text-sm mt-2">展示系统架构、模型接入、数据隐私和部署方式，体现轻量化、可演示、可扩展的设计思路。</p>
+  </div>
+  <div class="grid md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-xl shadow p-5"><div class="bg-blue-50 rounded-lg p-3 mb-3"><h3 class="font-semibold text-blue-900">前端层</h3></div><ul class="text-sm text-gray-600 space-y-1"><li>• HTML5 + TailwindCSS</li><li>• 响应式设计</li><li>• 实时对话交互</li></ul></div>
+    <div class="bg-white rounded-xl shadow p-5"><div class="bg-green-50 rounded-lg p-3 mb-3"><h3 class="font-semibold text-green-900">后端层</h3></div><ul class="text-sm text-gray-600 space-y-1"><li>• FastAPI (Python)</li><li>• 异步请求处理</li><li>• 内存会话（No DB）</li></ul></div>
+    <div class="bg-white rounded-xl shadow p-5"><div class="bg-purple-50 rounded-lg p-3 mb-3"><h3 class="font-semibold text-purple-900">AI服务层</h3></div><ul class="text-sm text-gray-600 space-y-1"><li>• YOLOv8 鱼类检测</li><li>• DeepSeek 大模型</li><li>• 本地Mock兜底</li></ul></div>
+  </div>
+  <div class="bg-white rounded-xl shadow p-5 mb-6">
+    <h2 class="font-semibold text-lg mb-3">数据流转路径</h2>
+    <div class="flex flex-wrap items-center justify-center gap-2 text-sm bg-gray-50 rounded-lg p-4">
+      <span class="bg-blue-100 text-blue-700 px-3 py-1.5 rounded-lg">学生上传图片</span><span class="text-gray-400">→</span>
+      <span class="bg-green-100 text-green-700 px-3 py-1.5 rounded-lg">CV模型识别</span><span class="text-gray-400">→</span>
+      <span class="bg-yellow-100 text-yellow-700 px-3 py-1.5 rounded-lg">识别结果</span><span class="text-gray-400">→</span>
+      <span class="bg-purple-100 text-purple-700 px-3 py-1.5 rounded-lg">Prompt构建</span><span class="text-gray-400">→</span>
+      <span class="bg-red-100 text-red-700 px-3 py-1.5 rounded-lg">LLM问答</span><span class="text-gray-400">→</span>
+      <span class="bg-aqua-100 text-aqua-700 px-3 py-1.5 rounded-lg">教学回答</span>
+    </div>
+  </div>
+  <div class="bg-white rounded-xl shadow p-5 mb-6">
+    <h2 class="font-semibold text-lg mb-3">隐私与伦理</h2>
+    <div class="grid md:grid-cols-3 gap-4 text-sm">
+      <div class="bg-red-50 rounded-lg p-3"><h4 class="font-medium text-red-800 mb-1">数据隐私</h4><p class="text-red-700">不收集个人信息，上传图片仅临时处理</p></div>
+      <div class="bg-red-50 rounded-lg p-3"><h4 class="font-medium text-red-800 mb-1">AI伦理</h4><p class="text-red-700">输出仅供学习参考，引导批判性思考</p></div>
+      <div class="bg-red-50 rounded-lg p-3"><h4 class="font-medium text-red-800 mb-1">使用规范</h4><p class="text-red-700">仅用于教学示范，遵守学术诚信</p></div>
+    </div>
+  </div>
+  <div class="bg-gray-900 rounded-xl p-5 text-sm font-mono text-green-400">
+    <p class="text-gray-500"># 启动命令</p>
+    <p>cd backend</p>
+    <p>pip install -r requirements.txt</p>
+    <p>python main.py</p>
+    <p class="text-gray-500 mt-2"># 访问地址: http://localhost:8000</p>
+  </div>
+</div>
+
+</main>
+
+<footer class="bg-white border-t mt-8"><div class="max-w-7xl mx-auto px-4 py-4 flex justify-between text-sm text-gray-500"><span>渔科智教---AI 赋能水产养殖教学平台</span><span>技术：DeepSeek + YOLOv8 + FastAPI</span></div></footer>
+
+<script>
+let currentFishInfo = null;
+let chatMessages = [];
+let selectedFile = null;
+const fishImages = {
+  grass_carp: '/static/assets/fish/fish-grass-carp.svg',
+  silver_carp: '/static/assets/fish/fish-silver-carp.svg',
+  bighead_carp: '/static/assets/fish/fish-bighead-carp.svg',
+  black_carp: '/static/assets/fish/fish-black-carp.svg',
+  crucian_carp: '/static/assets/fish/fish-crucian-carp.svg'
+};
+
+function showPage(page) {
+  document.querySelectorAll('[id^="page-"]').forEach(el => el.classList.add('hidden'));
+  document.getElementById('page-' + page).classList.remove('hidden');
+  document.querySelectorAll('#nav button').forEach(btn => {
+    btn.classList.remove('tab-active');
+    btn.classList.add('text-gray-600');
+  });
+  document.querySelector(`#nav button[data-page="${page}"]`).classList.add('tab-active');
+  document.querySelector(`#nav button[data-page="${page}"]`).classList.remove('text-gray-600');
+  if (page === 'knowledge') loadFishData();
+  if (page === 'cases') showCaseTab('enterprise');
+}
+
+function handleFileSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  selectedFile = file;
+  const url = URL.createObjectURL(file);
+  document.getElementById('preview-area').innerHTML = `<img src="${url}" class="max-h-40 mx-auto rounded-lg"><p class="text-sm text-gray-500 mt-2">${file.name}</p>`;
+  document.getElementById('detect-btn').classList.remove('hidden');
+}
+
+async function handleDetect() {
+  if (!selectedFile) return;
+  const btn = document.getElementById('detect-btn');
+  btn.textContent = '⏳ 识别中...';
+  btn.disabled = true;
+  const formData = new FormData();
+  formData.append('file', selectedFile);
+  try {
+    const res = await fetch('/api/detect', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (data.success) {
+      currentFishInfo = data.fish_details;
+      document.getElementById('result-card').classList.remove('hidden');
+      document.getElementById('result-content').innerHTML = `
+        <div class="bg-aqua-50 rounded-lg p-3 mb-3">
+          <div class="flex justify-between items-center">
+            <div><p class="text-xl font-bold text-aqua-700">${data.top1.name_cn}</p><p class="text-sm text-aqua-600">${data.top1.name_en}</p></div>
+            <div class="text-right"><p class="text-2xl font-bold text-aqua-700">${(data.top1.confidence*100).toFixed(1)}%</p><p class="text-xs text-aqua-600">置信度</p></div>
+          </div>
+        </div>
+        <p class="text-sm font-medium text-gray-700 mb-2">Top 3 候选：</p>
+        ${data.top3.map((item,i) => `<div class="flex justify-between text-sm p-1.5 bg-gray-50 rounded mb-1"><span>${i+1}. ${item.name_cn}</span><span class="text-gray-500">${(item.confidence*100).toFixed(1)}%</span></div>`).join('')}
+        <div class="mt-3 pt-3 border-t text-sm text-gray-600"><p><b>学名：</b>${data.fish_details.scientific_name}</p><p><b>水温：</b>${data.fish_details.temperature}</p></div>
+      `;
+      chatMessages = [];
+      const welcomeMsg = `识别完成！这是一条**${data.top1.name_cn}**（${data.top1.name_en}），置信度${(data.top1.confidence*100).toFixed(1)}%。\n\n${data.fish_details.description}\n\n你可以问我：**养殖与水产生物**（环境、疾病等），或**计算机视觉 / AI**（分类流程、CNN、迁移学习、数据增强、Top-K 与置信度等）。`;
+      chatMessages.push({role:'assistant', content: welcomeMsg});
+      renderChat();
+    }
+  } catch(e) { alert('识别失败：' + e.message); }
+  btn.textContent = '🔍 开始识别';
+  btn.disabled = false;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  chatMessages.push({role:'user', content: text});
+  renderChat();
+  try {
+    const res = await fetch('/api/chat', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ messages: chatMessages.map(m=>({role:m.role,content:m.content})), fish_info: currentFishInfo, provider:'deepseek', assistant_mode: 'lab' })
+    });
+    const data = await res.json();
+    let reply;
+    if (data.success && data.content) reply = data.content;
+    else if (data.error && String(data.error).trim()) {
+      reply = '暂时无法获取模型回复。\n\n' + String(data.error).trim();
+    } else reply = data.content || '抱歉，暂时无法回答。';
+    chatMessages.push({role:'assistant', content: reply});
+  } catch(e) { chatMessages.push({role:'assistant', content:'网络连接失败，请检查后端服务。'}); }
+  renderChat();
+}
+
+function setQuestion(q) { document.getElementById('chat-input').value = q; }
+
+function renderChat() {
+  const container = document.getElementById('chat-messages');
+  if (chatMessages.length === 0) {
+    container.innerHTML = '<div class="text-center text-gray-400 text-sm py-16">上传图片并识别后，助手将结合结果讲解<br><span class="text-xs">也可直接提问养殖或 CV / AI 相关问题</span></div>';
+    return;
+  }
+  container.innerHTML = chatMessages.map(m => {
+    const isUser = m.role === 'user';
+    const content = m.content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+    return `<div class="chat-msg flex ${isUser?'justify-end':'justify-start'}"><div class="max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${isUser?'bg-aqua-600 text-white rounded-br-md':'bg-gray-100 text-gray-800 rounded-bl-md'}">${content}</div></div>`;
+  }).join('');
+  container.scrollTop = container.scrollHeight;
+}
+
+async function loadFishData() {
+  try {
+    const res = await fetch('/api/fish');
+    const data = await res.json();
+    const container = document.getElementById('fish-cards');
+    container.innerHTML = data.data.map(fish => `
+      <div class="bg-white rounded-xl shadow p-4 hover:shadow-lg transition-shadow cursor-pointer overflow-hidden" onclick="loadFishDetail('${fish.id}')">
+        <div class="image-card mb-4"><img src="${fishImages[fish.id] || '/static/assets/fish/fish-grass-carp.svg'}" alt="${fish.name_cn}"></div>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="font-black text-lg">${fish.name_cn}</h3>
+            <p class="text-sm text-gray-500">${fish.name_en}</p>
+          </div>
+          <span class="text-xs bg-aqua-50 text-aqua-700 px-2 py-1 rounded-full">养殖鱼类</span>
+        </div>
+        <p class="text-xs text-gray-400 italic mt-1">${fish.scientific_name}</p>
+        <p class="text-sm text-gray-600 mt-3 leading-relaxed">${fish.description}</p>
+      </div>
+    `).join('');
+  } catch(e) { console.error(e); }
+}
+
+async function loadFishDetail(fishId) {
+  try {
+    const res = await fetch('/api/fish/' + fishId);
+    const data = await res.json();
+    const f = data.data;
+    const container = document.getElementById('fish-cards');
+    container.innerHTML = `
+      <div class="md:col-span-3 bg-white rounded-xl shadow p-6">
+        <button onclick="loadFishData()" class="text-aqua-600 text-sm mb-4 hover:underline">← 返回列表</button>
+        <div class="grid lg:grid-cols-3 gap-6 mb-5">
+          <div class="image-card lg:col-span-1"><img src="${fishImages[fishId] || '/static/assets/fish/fish-grass-carp.svg'}" alt="${f.name_cn}" class="!h-64"></div>
+          <div class="lg:col-span-2">
+            <div class="flex items-start justify-between mb-4"><div><h2 class="text-3xl font-black">${f.name_cn}</h2><p class="text-gray-500">${f.name_en} | <i>${f.scientific_name}</i></p></div><span class="badge-soft">Fish Profile</span></div>
+            <p class="text-gray-700 mb-4 leading-relaxed">${f.description}</p>
+            <div class="soft-divider"></div>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4 mb-4">
+          <div class="bg-blue-50 rounded-lg p-3"><h4 class="font-medium text-blue-800 mb-1">🌊 栖息环境</h4><p class="text-sm text-blue-700">${f.habitat}</p></div>
+          <div class="bg-green-50 rounded-lg p-3"><h4 class="font-medium text-green-800 mb-1">🍽️ 食性特点</h4><p class="text-sm text-green-700">${f.diet}</p></div>
+          <div class="bg-orange-50 rounded-lg p-3"><h4 class="font-medium text-orange-800 mb-1">🌡️ 适宜水温</h4><p class="text-sm text-orange-700">${f.temperature}</p></div>
+          <div class="bg-red-50 rounded-lg p-3"><h4 class="font-medium text-red-800 mb-1">⚠️ 常见疾病</h4><div class="flex flex-wrap gap-1">${f.diseases.map(d=>`<span class="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded">${d}</span>`).join('')}</div></div>
+        </div>
+        <div class="bg-aqua-50 rounded-lg p-3"><h4 class="font-medium text-aqua-800 mb-1">💡 养殖建议</h4><p class="text-sm text-aqua-700">${f.farming_tips}</p></div>
+      </div>
+    `;
+  } catch(e) { console.error(e); }
+}
+
+async function showCaseTab(tab) {
+  document.querySelectorAll('[id^="tab-"]').forEach(el => { el.classList.remove('tab-active'); el.classList.add('text-gray-600','bg-white'); });
+  document.getElementById('tab-'+tab).classList.add('tab-active');
+  document.getElementById('tab-'+tab).classList.remove('text-gray-600','bg-white');
+  try {
+    const res = await fetch('/api/cases');
+    const data = await res.json();
+    const container = document.getElementById('cases-content');
+    if (tab === 'enterprise') {
+      container.innerHTML = '<div class="grid md:grid-cols-2 gap-4">' + data.data.enterprise_cases.map(c => `
+        <div class="bg-white rounded-xl shadow p-4 overflow-hidden">
+          <div class="image-card mb-4"><img src="/static/assets/cases/case-smart-farm.svg" alt="${c.title}"></div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-bold">${c.company}</span>
+            <span class="text-xs bg-aqua-50 text-aqua-700 px-2 py-0.5 rounded-full">Enterprise Case</span>
+          </div>
+          <h3 class="font-black text-lg mt-2 mb-2">${c.title}</h3>
+          <p class="text-sm text-gray-600 mb-3 leading-relaxed">${c.description}</p>
+          <div class="flex flex-wrap gap-1 mb-3">${c.ai_technologies.map(t=>`<span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">${t}</span>`).join('')}</div>
+          <div class="bg-green-50 rounded-xl p-3 mb-2 border border-green-100"><p class="text-sm text-green-800"><b>价值：</b>${c.value}</p></div>
+          <p class="text-sm text-aqua-700">💡 <b>学习思考：</b>${c.learning_point}</p>
+        </div>
+      `).join('') + '</div>';
+    } else if (tab === 'academic') {
+      container.innerHTML = '<div class="space-y-4">' + data.data.academic_achievements.map(a => `
+        <div class="bg-white rounded-xl shadow p-4">
+          <div class="grid md:grid-cols-4 gap-4 items-stretch">
+            <div class="image-card md:col-span-1"><img src="/static/assets/cases/case-research.svg" alt="${a.title}" class="!h-full min-h-[160px]"></div>
+            <div class="md:col-span-3">
+              <div class="flex items-center gap-2 mb-2"><span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-bold">${a.institution}</span><span class="text-xs text-gray-500">${a.publication}</span></div>
+              <h3 class="font-black text-lg mb-1">${a.title}</h3>
+              <p class="text-sm text-gray-500 mb-2">作者：${a.authors}</p>
+              <p class="text-sm text-gray-600 mb-3 leading-relaxed">${a.description}</p>
+              <div class="flex flex-wrap gap-1 mb-3">${a.ai_technologies.map(t=>`<span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">${t}</span>`).join('')}</div>
+              <div class="bg-amber-50 rounded-xl p-3 mb-2 border border-amber-100"><p class="text-sm text-amber-800"><b>贡献：</b>${a.contribution}</p></div>
+              <p class="text-sm text-aqua-700">💡 <b>学习思考：</b>${a.learning_point}</p>
+            </div>
+          </div>
+        </div>
+      `).join('') + '</div>';
+    } else {
+      const ind = data.data.industry_significance;
+      container.innerHTML = `
+        <div class="bg-gradient-to-r from-aqua-600 to-blue-600 rounded-xl p-5 text-white mb-4"><h3 class="text-lg font-semibold">产业规模</h3><p class="text-aqua-100">${ind.market_scale}</p></div>
+        <div class="bg-white rounded-xl shadow p-5 mb-4"><h3 class="font-semibold mb-3">行业痛点</h3><div class="grid md:grid-cols-2 gap-3">${ind.pain_points.map(p=>`<div class="bg-red-50 rounded-lg p-3 text-sm text-red-800">${p}</div>`).join('')}</div></div>
+        <div class="bg-white rounded-xl shadow p-5 mb-4"><h3 class="font-semibold mb-3">AI赋能机遇</h3><div class="grid md:grid-cols-2 gap-3">${ind.ai_opportunities.map(o=>`<div class="bg-aqua-50 rounded-lg p-3 text-sm text-aqua-800">${o}</div>`).join('')}</div></div>
+        <div class="bg-white rounded-xl shadow p-5"><h3 class="font-semibold mb-3">职业前景</h3><div class="grid md:grid-cols-2 gap-3">${ind.career_prospects.map(c=>`<div class="bg-gray-50 rounded-lg p-3 text-sm font-medium">${c}</div>`).join('')}</div></div>
+      `;
+    }
+  } catch(e) { console.error(e); }
+}
+</script>
+</body>
+</html>
